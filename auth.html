@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login / Sign Up — Emerald Lounge</title>
+  <meta name="description" content="Join Emerald Lounge, a private cannabis social club in Almoradí, Spain." />
+  <link rel="stylesheet" href="dashboard.css" />
+  <link rel="icon" type="image/png" href="logo.png" />
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-container">
+
+      <div class="auth-logo">
+        <img src="logo.png" alt="Emerald Lounge" />
+        <h1>Emerald Lounge</h1>
+        <p>Private Cannabis Social Club</p>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button class="auth-tab active" data-tab="login" id="tabLogin">Login</button>
+          <button class="auth-tab" data-tab="signup" id="tabSignup">Sign Up</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form class="auth-form active" id="loginForm">
+          <div class="form-error" id="loginError"></div>
+
+          <div class="form-group">
+            <label for="loginEmail">Email or Username</label>
+            <input type="text" id="loginEmail" placeholder="your@email.com" required autocomplete="username" />
+          </div>
+
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" placeholder="Enter password" required autocomplete="current-password" />
+          </div>
+
+          <button type="submit" class="btn btn-gold">Login</button>
+        </form>
+
+        <!-- SIGNUP FORM -->
+        <form class="auth-form" id="signupForm">
+          <div class="form-error" id="signupError"></div>
+          <div class="form-success" id="signupSuccess"></div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="signupFirst">First Name</label>
+              <input type="text" id="signupFirst" placeholder="First name" required />
+            </div>
+            <div class="form-group">
+              <label for="signupLast">Last Name</label>
+              <input type="text" id="signupLast" placeholder="Last name" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="signupEmail">Email</label>
+            <input type="email" id="signupEmail" placeholder="your@email.com" required autocomplete="email" />
+          </div>
+
+          <div class="form-group">
+            <label for="signupPhone">Phone (optional)</label>
+            <input type="tel" id="signupPhone" placeholder="+34 600 000 000" />
+          </div>
+
+          <div class="form-group">
+            <label for="signupDob">Date of Birth</label>
+            <input type="date" id="signupDob" required />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="signupPass">Password</label>
+              <input type="password" id="signupPass" placeholder="Min 6 characters" required minlength="6" autocomplete="new-password" />
+            </div>
+            <div class="form-group">
+              <label for="signupPassConfirm">Confirm Password</label>
+              <input type="password" id="signupPassConfirm" placeholder="Confirm" required minlength="6" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-gold">Create Account</button>
+        </form>
+
+        <div class="auth-footer">
+          <a href="index.html">← Back to website</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    // Redirect if already logged in
+    redirectIfLoggedIn();
+
+    // Tab switching
+    const tabs = document.querySelectorAll('.auth-tab');
+    const forms = document.querySelectorAll('.auth-form');
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        forms.forEach(f => f.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.tab + 'Form').classList.add('active');
+        // Clear errors
+        document.querySelectorAll('.form-error, .form-success').forEach(el => el.classList.remove('show'));
+      });
+    });
+
+    // Login
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('loginError');
+      errEl.classList.remove('show');
+
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      if (!email || !password) {
+        errEl.textContent = 'Please fill in all fields.';
+        errEl.classList.add('show');
+        return;
+      }
+
+      const result = DB.login(email, password);
+      if (result.success) {
+        window.location.href = result.role === 'admin' ? 'admin.html' : 'member.html';
+      } else {
+        errEl.textContent = result.error;
+        errEl.classList.add('show');
+      }
+    });
+
+    // Signup
+    document.getElementById('signupForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('signupError');
+      const sucEl = document.getElementById('signupSuccess');
+      errEl.classList.remove('show');
+      sucEl.classList.remove('show');
+
+      const firstName = document.getElementById('signupFirst').value.trim();
+      const lastName = document.getElementById('signupLast').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const phone = document.getElementById('signupPhone').value.trim();
+      const dob = document.getElementById('signupDob').value;
+      const password = document.getElementById('signupPass').value;
+      const confirm = document.getElementById('signupPassConfirm').value;
+
+      if (!firstName || !lastName || !email || !dob || !password) {
+        errEl.textContent = 'Please fill in all required fields.';
+        errEl.classList.add('show');
+        return;
+      }
+
+      if (password.length < 6) {
+        errEl.textContent = 'Password must be at least 6 characters.';
+        errEl.classList.add('show');
+        return;
+      }
+
+      if (password !== confirm) {
+        errEl.textContent = 'Passwords do not match.';
+        errEl.classList.add('show');
+        return;
+      }
+
+      const result = DB.signup({ firstName, lastName, email, phone, dob, password });
+      if (result.success) {
+        sucEl.textContent = 'Account created! Your membership is pending admin approval. You will be able to login once approved.';
+        sucEl.classList.add('show');
+        document.getElementById('signupForm').reset();
+      } else {
+        errEl.textContent = result.error;
+        errEl.classList.add('show');
+      }
+    });
+  </script>
+</body>
+</html>

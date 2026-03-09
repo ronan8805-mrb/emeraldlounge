@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Member Dashboard — Emerald Lounge</title>
+  <link rel="stylesheet" href="dashboard.css" />
+  <link rel="icon" type="image/png" href="logo.png" />
+</head>
+<body>
+  <div class="dash-layout">
+
+    <!-- TOP BAR -->
+    <header class="dash-topbar">
+      <a href="index.html" class="dash-brand">
+        <img src="logo.png" alt="Emerald Lounge" />
+        <span>Emerald Lounge</span>
+      </a>
+      <div class="dash-user">
+        <span class="dash-user-name">Welcome, <strong id="memberName">Member</strong></span>
+        <button class="btn-logout" id="btnLogout">Logout</button>
+      </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="dash-main">
+      <div class="dash-welcome">
+        <h1>Your Dashboard</h1>
+        <p>Welcome to Emerald Lounge — your private membership hub</p>
+      </div>
+
+      <!-- Status Banner -->
+      <div id="statusBanner" class="dash-section" style="display:none;">
+        <p id="statusMessage" style="text-align:center; font-size:0.95rem;"></p>
+      </div>
+
+      <!-- Profile Section -->
+      <div class="dash-section">
+        <div class="dash-section-header">
+          <h2>Your Profile</h2>
+          <span class="badge" id="memberStatusBadge"></span>
+        </div>
+
+        <div class="profile-grid">
+          <div>
+            <div class="profile-field">
+              <label>Full Name</label>
+              <div class="value" id="profName">—</div>
+            </div>
+            <div class="profile-field">
+              <label>Email</label>
+              <div class="value" id="profEmail">—</div>
+            </div>
+            <div class="profile-field">
+              <label>Phone</label>
+              <div class="value" id="profPhone">—</div>
+            </div>
+          </div>
+          <div>
+            <div class="profile-field">
+              <label>Date of Birth</label>
+              <div class="value" id="profDob">—</div>
+            </div>
+            <div class="profile-field">
+              <label>Member Since</label>
+              <div class="value" id="profSince">—</div>
+            </div>
+            <div class="profile-field">
+              <label>Last Login</label>
+              <div class="value" id="profLastLogin">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Club Info Section -->
+      <div class="dash-section">
+        <div class="dash-section-header">
+          <h2>Club Info</h2>
+        </div>
+        <div class="profile-grid">
+          <div>
+            <div class="profile-field">
+              <label>Address</label>
+              <div class="value">Av. de Francia, 17, 03191 Almoradí, Alicante</div>
+            </div>
+            <div class="profile-field">
+              <label>Phone</label>
+              <div class="value"><a href="tel:+34604499140">604 49 91 40</a></div>
+            </div>
+          </div>
+          <div>
+            <div class="profile-field">
+              <label>Opening Hours</label>
+              <div class="value">Mon – Sun: 2:00 PM – 11:00 PM</div>
+            </div>
+            <div class="profile-field">
+              <label>Contact</label>
+              <div class="value"><a href="https://wa.me/34604499140">WhatsApp Us</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    if (!requireAuth('member')) { /* redirected */ }
+
+    const member = DB.getCurrentMember();
+
+    if (member) {
+      document.getElementById('memberName').textContent = member.firstName;
+      document.getElementById('profName').textContent = member.firstName + ' ' + member.lastName;
+      document.getElementById('profEmail').textContent = member.email;
+      document.getElementById('profPhone').textContent = member.phone || '—';
+      document.getElementById('profDob').textContent = member.dob ? new Date(member.dob).toLocaleDateString('en-GB') : '—';
+      document.getElementById('profSince').textContent = new Date(member.createdAt).toLocaleDateString('en-GB');
+      document.getElementById('profLastLogin').textContent = member.lastLogin ? new Date(member.lastLogin).toLocaleString('en-GB') : 'First login';
+
+      const badge = document.getElementById('memberStatusBadge');
+      badge.textContent = member.status;
+      badge.className = 'badge badge-' + member.status;
+
+      if (member.status === 'pending') {
+        const banner = document.getElementById('statusBanner');
+        banner.style.display = 'block';
+        banner.style.borderColor = 'rgba(243,156,18,0.3)';
+        document.getElementById('statusMessage').innerHTML = '⏳ Your membership is <strong>pending approval</strong>. An admin will review your application shortly.';
+        document.getElementById('statusMessage').style.color = '#f39c12';
+      }
+    }
+
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      DB.logout();
+      window.location.href = 'auth.html';
+    });
+  </script>
+</body>
+</html>
